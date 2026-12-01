@@ -3,15 +3,15 @@
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useSelectedLayoutSegment } from 'next/navigation';
 
 import { TransferIcon } from '@/components/ui/icons/TransferIcon';
 import { WalletIcon } from '@/components/ui/icons/WalletIcon';
 import { focusRing, layout, radius } from '@/theme';
 
 const navItems = [
-  { href: '/', label: 'Accounts', Icon: WalletIcon },
-  { href: '/transfers', label: 'Transfers', Icon: TransferIcon },
+  { href: '/', segment: null, label: 'Accounts', Icon: WalletIcon },
+  { href: '/transfers', segment: 'transfers', label: 'Transfers', Icon: TransferIcon },
 ] as const;
 
 const NavLink = styled(Link)(({ theme }) => ({
@@ -47,7 +47,7 @@ const NavLink = styled(Link)(({ theme }) => ({
 }));
 
 export function AppNav() {
-  const pathname = usePathname();
+  const activeSegment = useSelectedLayoutSegment();
 
   return (
     <Box
@@ -68,8 +68,12 @@ export function AppNav() {
         p: { md: 2 },
       }}
     >
-      {navItems.map(({ href, label, Icon }) => (
-        <NavLink key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+      {navItems.map(({ href, segment, label, Icon }) => (
+        <NavLink
+          key={href}
+          href={href}
+          aria-current={activeSegment === segment ? 'page' : undefined}
+        >
           <Box component="span" className="nav-icon" sx={{ display: 'flex' }}>
             <Icon />
           </Box>

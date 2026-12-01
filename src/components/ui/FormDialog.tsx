@@ -24,6 +24,7 @@ type FormDialogProps = {
   formError?: string;
   onSubmit: () => void;
   onClose: () => void;
+  onExited?: () => void;
   children: ReactNode;
 };
 
@@ -36,6 +37,7 @@ export function FormDialog({
   formError,
   onSubmit,
   onClose,
+  onExited,
   children,
 }: FormDialogProps) {
   const theme = useTheme();
@@ -63,6 +65,7 @@ export function FormDialog({
       fullScreen={isFullScreen}
       fullWidth
       maxWidth="xs"
+      slotProps={{ transition: { onExited } }}
     >
       <Box
         component="form"

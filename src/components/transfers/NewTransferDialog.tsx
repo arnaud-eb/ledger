@@ -32,6 +32,7 @@ type Field = keyof TransferFormValues;
 type NewTransferDialogProps = {
   open: boolean;
   onClose: () => void;
+  onExited: () => void;
   onSent: (transfer: Transfer) => void;
 };
 
@@ -41,7 +42,7 @@ const untouchedFields: Record<Field, FieldVisit> = {
   amount: 'untouched',
 };
 
-export function NewTransferDialog({ open, onClose, onSent }: NewTransferDialogProps) {
+export function NewTransferDialog({ open, onClose, onExited, onSent }: NewTransferDialogProps) {
   const accounts = useApiData(getAccounts);
   const [values, setValues] = useState<TransferFormValues>({
     fromAccountId: '',
@@ -146,6 +147,7 @@ export function NewTransferDialog({ open, onClose, onSent }: NewTransferDialogPr
       formError={shownFormError}
       onSubmit={handleSubmit}
       onClose={onClose}
+      onExited={onExited}
     >
       {accounts.error ? (
         <MessageCard

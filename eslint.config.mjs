@@ -46,5 +46,12 @@ export default defineConfig([
     rules: { 'import/no-default-export': 'off' },
   },
   prettier,
-  globalIgnores(['.next/**', 'out/**', 'next-env.d.ts', 'public/mockServiceWorker.js']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'test-results/**',
+    'playwright-report/**',
+    'next-env.d.ts',
+    'public/mockServiceWorker.js',
+  ]),
 ]);

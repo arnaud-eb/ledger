@@ -40,14 +40,12 @@ export function AccountsScreen() {
   }
 
   function handleAccountCreated() {
-    accountDialog.close();
-    showToast('Account created');
+    accountDialog.closeThen(() => showToast('Account created'));
     accounts.reload();
   }
 
   function handleTransferSent(transfer: Transfer) {
-    transferDialog.close();
-    showToast(formatTransferSent(transfer));
+    transferDialog.closeThen(() => showToast(formatTransferSent(transfer)));
     accounts.reload();
   }
 
@@ -94,6 +92,7 @@ export function AccountsScreen() {
           key={`account-${accountDialog.key}`}
           open={accountDialog.isOpen}
           onClose={accountDialog.close}
+          onExited={accountDialog.handleExited}
           onCreated={handleAccountCreated}
         />
       )}
@@ -102,6 +101,7 @@ export function AccountsScreen() {
           key={`transfer-${transferDialog.key}`}
           open={transferDialog.isOpen}
           onClose={transferDialog.close}
+          onExited={transferDialog.handleExited}
           onSent={handleTransferSent}
         />
       )}

@@ -35,8 +35,7 @@ export function TransfersScreen() {
   }
 
   function handleTransferSent(transfer: Transfer) {
-    transferDialog.close();
-    showToast(formatTransferSent(transfer));
+    transferDialog.closeThen(() => showToast(formatTransferSent(transfer)));
     transfers.reload();
   }
 
@@ -82,6 +81,7 @@ export function TransfersScreen() {
           key={transferDialog.key}
           open={transferDialog.isOpen}
           onClose={transferDialog.close}
+          onExited={transferDialog.handleExited}
           onSent={handleTransferSent}
         />
       )}

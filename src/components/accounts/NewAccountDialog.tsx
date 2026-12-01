@@ -17,10 +17,11 @@ import { validateAccountForm, type AccountFormValues } from '@/lib/validation';
 type NewAccountDialogProps = {
   open: boolean;
   onClose: () => void;
+  onExited: () => void;
   onCreated: (account: Account) => void;
 };
 
-export function NewAccountDialog({ open, onClose, onCreated }: NewAccountDialogProps) {
+export function NewAccountDialog({ open, onClose, onExited, onCreated }: NewAccountDialogProps) {
   const [values, setValues] = useState<AccountFormValues>({ ownerId: '', currency: 'EUR' });
   const [ownerIdVisit, setOwnerIdVisit] = useState<FieldVisit>('untouched');
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -66,6 +67,7 @@ export function NewAccountDialog({ open, onClose, onCreated }: NewAccountDialogP
       formError={formError}
       onSubmit={handleSubmit}
       onClose={onClose}
+      onExited={onExited}
     >
       <FormField label="Owner ID" error={ownerIdError}>
         {(controlProps) => (
