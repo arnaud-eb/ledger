@@ -131,3 +131,35 @@ test.describe('on a 320 px phone', { tag: '@mobile-only' }, () => {
     }
   });
 });
+
+test('reopening the dialog while it closes still shows the sent toast', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New transfer' }).click();
+  const dialog = transferDialog(page);
+  await dialog.getByLabel('To', { exact: true }).selectOption(accountIds.sek);
+  await dialog.getByLabel('Amount', { exact: true }).fill('500');
+  await dialog.getByRole('button', { name: 'Send 500,00 €' }).click();
+
+  const reopenedWhileClosing = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        function reopenWhenFocusReturns() {
+          const focused = document.activeElement;
+          if (focused instanceof HTMLButtonElement && focused.textContent === 'New transfer') {
+            const isClosing = document.querySelector('[role="dialog"]') !== null;
+            focused.click();
+            resolve(isClosing);
+          } else {
+            requestAnimationFrame(reopenWhenFocusReturns);
+          }
+        }
+        reopenWhenFocusReturns();
+      }),
+  );
+  expect(reopenedWhileClosing).toBe(true);
+
+  const toastBehindOpenDialog = page
+    .getByRole('status', { includeHidden: true })
+    .filter({ hasNotText: 'Loading' });
+  await expect(toastBehindOpenDialog).toHaveText('500,00 € sent to SEK ••1002');
+});

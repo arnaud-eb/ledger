@@ -4,7 +4,14 @@ export function useDialog() {
   const [state, setState] = useState({ isOpen: false, key: 0 });
   const afterExit = useRef<(() => void) | null>(null);
 
+  function runPendingAfterExit() {
+    const pendingAction = afterExit.current;
+    afterExit.current = null;
+    pendingAction?.();
+  }
+
   function open() {
+    runPendingAfterExit();
     setState((current) => ({ isOpen: true, key: current.key + 1 }));
   }
 
@@ -13,13 +20,9 @@ export function useDialog() {
   }
 
   function closeThen(action: () => void) {
+    runPendingAfterExit();
     afterExit.current = action;
     close();
-  }
-
-  function handleExited() {
-    afterExit.current?.();
-    afterExit.current = null;
   }
 
   return {
@@ -29,6 +32,6 @@ export function useDialog() {
     open,
     close,
     closeThen,
-    handleExited,
+    handleExited: runPendingAfterExit,
   };
 }
