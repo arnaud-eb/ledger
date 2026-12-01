@@ -1,7 +1,9 @@
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
 import FormLabel from '@mui/material/FormLabel';
-import { useId, type ReactNode } from 'react';
+import { createContext, use, useId, type ReactNode } from 'react';
+
+export const FieldsDisabledContext = createContext(false);
 
 type ControlProps = { id: string; 'aria-describedby'?: string };
 
@@ -21,11 +23,12 @@ export function FormField({
   children,
 }: FormFieldProps) {
   const id = useId();
+  const isDisabled = use(FieldsDisabledContext);
   const description = error ?? helperText;
   const descriptionId = `${id}-description`;
 
   return (
-    <FormControl error={Boolean(error)} fullWidth sx={{ gap: 1 }}>
+    <FormControl error={Boolean(error)} disabled={isDisabled} fullWidth sx={{ gap: 1 }}>
       <FormLabel htmlFor={id}>{label}</FormLabel>
       {children({ id, 'aria-describedby': description ? descriptionId : undefined })}
       {description && (

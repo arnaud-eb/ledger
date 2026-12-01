@@ -12,6 +12,10 @@ export const validationMessages = {
   amountTooManyDecimals: 'Use at most 2 decimals.',
 };
 
+export function invalidAmountMessage(formattedExample: string) {
+  return `Enter a valid amount, like ${formattedExample}.`;
+}
+
 export function notEnoughMoneyMessage(formattedBalance: string) {
   return `Not enough money. Available: ${formattedBalance}`;
 }

@@ -55,6 +55,7 @@ describe('validateTransferForm', () => {
     ['', 'Enter an amount.'],
     ['0', 'Amount must be more than 0.'],
     ['1,234', 'Use at most 2 decimals.'],
+    ['1,2,3', 'Enter a valid amount, like 1.250,50.'],
   ])('rejects the amount %j', (amount, message) => {
     expect(errorsFor({ amount })).toEqual({ amount: message });
   });
@@ -67,12 +68,16 @@ describe('validateTransferForm', () => {
     expect(validation.isAmountOverBalance).toBe(true);
   });
 
+  it('reads the thousands separator of the locale', () => {
+    expect(errorsFor({ amount: '12.450,00' })).toEqual({});
+  });
+
   it('allows sending the whole balance', () => {
     expect(errorsFor({ amount: '12450' })).toEqual({});
   });
 
   it('returns the request in cents for a valid form', () => {
-    expect(validateTransferForm({ ...valid, amount: '500,5' }, accounts)).toEqual({
+    expect(validateTransferForm({ ...valid, amount: '500,5' }, accounts, 'fr-LU')).toEqual({
       errors: {},
       request: { fromAccountId: '10001001', toAccountId: '10001002', amount: 50_050 },
       isAmountOverBalance: false,

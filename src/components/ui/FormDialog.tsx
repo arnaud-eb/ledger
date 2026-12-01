@@ -10,8 +10,9 @@ import IconButton from '@mui/material/IconButton';
 import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import type { FormEvent, ReactNode } from 'react';
+import { useEffect, type FormEvent, type ReactNode, type RefObject } from 'react';
 
+import { FieldsDisabledContext } from '@/components/ui/FormField';
 import { CloseIcon } from '@/components/ui/icons/CloseIcon';
 import { ErrorIcon } from '@/components/ui/icons/ErrorIcon';
 
@@ -22,6 +23,7 @@ type FormDialogProps = {
   isSubmitting: boolean;
   isSubmitDisabled?: boolean;
   formError?: string;
+  focusOnFormError: RefObject<HTMLElement | null>;
   onSubmit: () => void;
   onClose: () => void;
   onExited?: () => void;
@@ -35,6 +37,7 @@ export function FormDialog({
   isSubmitting,
   isSubmitDisabled = false,
   formError,
+  focusOnFormError,
   onSubmit,
   onClose,
   onExited,
@@ -42,6 +45,10 @@ export function FormDialog({
 }: FormDialogProps) {
   const theme = useTheme();
   const isFullScreen = useMediaQuery(theme.breakpoints.down('sm'));
+
+  useEffect(() => {
+    if (!isSubmitting && formError) focusOnFormError.current?.focus();
+  }, [isSubmitting, formError, focusOnFormError]);
 
   function closeUnlessSubmitting() {
     if (!isSubmitting) onClose();
@@ -88,7 +95,7 @@ export function FormDialog({
           {!isFullScreen && closeButton}
         </Box>
         <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-          {children}
+          <FieldsDisabledContext value={isSubmitting}>{children}</FieldsDisabledContext>
           {formError && (
             <Typography
               role="alert"

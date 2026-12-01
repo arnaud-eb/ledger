@@ -127,7 +127,6 @@ export function NewTransferDialog({ open, onClose, onExited, onSent }: NewTransf
           error instanceof ApiError && error.code === 'INSUFFICIENT_FUNDS';
         setFormError({ message: errorMessage(error), isInsufficientFunds });
         if (isInsufficientFunds) accounts.reload();
-        amountInput.current?.focus();
         return;
       }
       onSent(transfer);
@@ -145,6 +144,7 @@ export function NewTransferDialog({ open, onClose, onExited, onSent }: NewTransf
       isSubmitting={isSubmitting}
       isSubmitDisabled={!isFormReady}
       formError={shownFormError}
+      focusOnFormError={amountInput}
       onSubmit={handleSubmit}
       onClose={onClose}
       onExited={onExited}

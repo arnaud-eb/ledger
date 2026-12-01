@@ -1,6 +1,6 @@
 import type { Currency } from '@/lib/currencies';
-import { validationMessages, notEnoughMoneyMessage } from '@/lib/errors';
-import { formatMoney, parseAmount, type AmountParseError } from '@/lib/money';
+import { invalidAmountMessage, notEnoughMoneyMessage, validationMessages } from '@/lib/errors';
+import { formatAmountExample, formatMoney, parseAmount, type AmountParseError } from '@/lib/money';
 import { createAccountRequestSchema } from '@/lib/schemas';
 import type { Account, CreateAccountRequest, CreateTransferRequest } from '@/lib/types';
 
@@ -22,11 +22,15 @@ export type TransferFormValidation = FormValidation<
 
 const wholeNumberPattern = /^\d+$/;
 
-const amountErrorMessages: Record<AmountParseError, string> = {
-  invalid: validationMessages.amountRequired,
-  tooManyDecimals: validationMessages.amountTooManyDecimals,
-  notPositive: validationMessages.amountNotPositive,
-};
+function amountErrorMessage(code: AmountParseError, locale?: string) {
+  const messages: Record<AmountParseError, string> = {
+    missing: validationMessages.amountRequired,
+    invalid: invalidAmountMessage(formatAmountExample(locale)),
+    tooManyDecimals: validationMessages.amountTooManyDecimals,
+    notPositive: validationMessages.amountNotPositive,
+  };
+  return messages[code];
+}
 
 export function validateAccountForm(
   values: AccountFormValues,
@@ -52,7 +56,7 @@ export function validateTransferForm(
   const errors: FieldErrors<keyof TransferFormValues> = {};
   const fromAccount = accounts.find((account) => account.id === values.fromAccountId);
   const toAccount = accounts.find((account) => account.id === values.toAccountId);
-  const amount = parseAmount(values.amount);
+  const amount = parseAmount(values.amount, locale);
 
   if (!fromAccount) errors.fromAccountId = validationMessages.accountRequired;
 
@@ -63,7 +67,7 @@ export function validateTransferForm(
   const isAmountOverBalance = Boolean(
     amount.ok && fromAccount && amount.value > fromAccount.balance,
   );
-  if (!amount.ok) errors.amount = amountErrorMessages[amount.code];
+  if (!amount.ok) errors.amount = amountErrorMessage(amount.code, locale);
   else if (fromAccount && isAmountOverBalance) {
     errors.amount = notEnoughMoneyMessage(
       formatMoney(fromAccount.balance, fromAccount.currency, locale),

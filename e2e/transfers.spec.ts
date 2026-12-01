@@ -61,6 +61,49 @@ test('blocks a transfer above the balance', async ({ page }) => {
   await expect(dialog).toBeVisible();
 });
 
+test('reads the thousands separator of the locale', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New transfer' }).click();
+  const dialog = transferDialog(page);
+  await dialog.getByLabel('To', { exact: true }).selectOption(accountIds.sek);
+  const amount = dialog.getByLabel('Amount', { exact: true });
+  await amount.fill('1.000,50');
+  await expect(dialog.getByRole('button', { name: 'Send 1.000,50 €' })).toBeVisible();
+  await amount.fill('1.000');
+  await dialog.getByRole('button', { name: 'Send 1.000,00 €' }).click();
+
+  await expect(toast(page)).toHaveText('1.000,00 € sent to SEK ••1002');
+  await expect(accountEntry(page, 'EUR ••1001')).toContainText('11.450,00 €');
+});
+
+test('locks the form while sending and refocuses the amount when the server refuses', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const realFetch = window.fetch;
+    window.fetch = async (input, init) => {
+      if (init?.method !== 'POST') return realFetch(input, init);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return Response.json({ code: 'INSUFFICIENT_FUNDS' }, { status: 422 });
+    };
+  });
+  await page.getByRole('button', { name: 'New transfer' }).click();
+  const dialog = transferDialog(page);
+  const from = dialog.getByLabel('From', { exact: true });
+  const to = dialog.getByLabel('To', { exact: true });
+  const amount = dialog.getByLabel('Amount', { exact: true });
+  await to.selectOption(accountIds.sek);
+  await amount.fill('500');
+  await dialog.getByRole('button', { name: 'Send 500,00 €' }).click();
+
+  for (const field of [from, to, amount]) await expect(field).toBeDisabled();
+  await expect(dialog.getByRole('alert')).toHaveText('Not enough money.');
+  for (const field of [from, to, amount]) await expect(field).toBeEnabled();
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveValue('500');
+});
+
 test('sends a transfer using only the keyboard', async ({ page }) => {
   await page.goto('/');
   await expect(accountEntry(page, 'EUR ••1001')).toBeVisible();

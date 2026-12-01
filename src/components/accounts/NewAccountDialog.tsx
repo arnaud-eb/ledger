@@ -51,7 +51,6 @@ export function NewAccountDialog({ open, onClose, onExited, onCreated }: NewAcco
         account = await createAccount(request);
       } catch (error) {
         setFormError(errorMessage(error));
-        ownerIdInput.current?.focus();
         return;
       }
       onCreated(account);
@@ -65,6 +64,7 @@ export function NewAccountDialog({ open, onClose, onExited, onCreated }: NewAcco
       submitLabel="Create account"
       isSubmitting={isSubmitting}
       formError={formError}
+      focusOnFormError={ownerIdInput}
       onSubmit={handleSubmit}
       onClose={onClose}
       onExited={onExited}
