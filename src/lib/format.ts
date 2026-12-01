@@ -1,5 +1,7 @@
 import type { Currency } from '@/lib/currencies';
 import { exchangeRate } from '@/lib/fx';
+import { formatAccountLabel, formatMoney } from '@/lib/money';
+import type { Account, Transfer } from '@/lib/types';
 
 const rateDecimals = 4;
 
@@ -18,4 +20,14 @@ export function formatDateTime(isoDate: string, locale?: string) {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(isoDate));
+}
+
+export function formatTransferSent(transfer: Transfer, locale?: string) {
+  const amount = formatMoney(transfer.amountSent, transfer.fromCurrency, locale);
+  const recipient = formatAccountLabel({ id: transfer.toAccountId, currency: transfer.toCurrency });
+  return `${amount} sent to ${recipient}`;
+}
+
+export function formatAccountOption(account: Account, locale?: string) {
+  return `${formatAccountLabel(account)} · Owner ${account.ownerId} · ${formatMoney(account.balance, account.currency, locale)}`;
 }

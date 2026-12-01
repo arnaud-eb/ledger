@@ -44,7 +44,7 @@ src/
 │   ├── ui/              shared components used by more than one screen
 │   ├── accounts/        components only used by the accounts feature
 │   └── transfers/       components only used by the transfers feature
-├── hooks/               data hooks (useApiData)
+├── hooks/               React hooks (useApiData, useDialog)
 ├── lib/                 plain TypeScript: money, fx, format, schemas, types, api client
 ├── mocks/               MSW handlers, in-memory db, seed data
 └── theme.ts             MUI theme: all design tokens and component styles

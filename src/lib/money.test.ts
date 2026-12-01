@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseAmount } from '@/lib/money';
+import { keepAmountCharacters, parseAmount } from '@/lib/money';
 
 describe('parseAmount', () => {
   it.each([
@@ -23,5 +23,11 @@ describe('parseAmount', () => {
 
   it.each(['0,00', '-5'])('rejects %j as not more than 0', (input) => {
     expect(parseAmount(input)).toEqual({ ok: false, code: 'notPositive' });
+  });
+});
+
+describe('keepAmountCharacters', () => {
+  it('keeps only digits and decimal separators as the user types', () => {
+    expect(keepAmountCharacters('-1 2a3,4.5€')).toBe('123,4.5');
   });
 });

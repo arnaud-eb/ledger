@@ -2,6 +2,7 @@
 
 import OutlinedInput from '@mui/material/OutlinedInput';
 import { useRef, useState, useTransition } from 'react';
+import { flushSync } from 'react-dom';
 
 import { FormDialog } from '@/components/ui/FormDialog';
 import { FormField } from '@/components/ui/FormField';
@@ -9,6 +10,7 @@ import { SelectInput } from '@/components/ui/SelectInput';
 import { createAccount } from '@/lib/api';
 import { currencies, currencyNames, isCurrency } from '@/lib/currencies';
 import { errorMessage } from '@/lib/errors';
+import { nextFieldVisit, visibleFieldError, type FieldVisit } from '@/lib/fieldFeedback';
 import type { Account } from '@/lib/types';
 import { validateAccountForm, type AccountFormValues } from '@/lib/validation';
 
@@ -20,19 +22,24 @@ type NewAccountDialogProps = {
 
 export function NewAccountDialog({ open, onClose, onCreated }: NewAccountDialogProps) {
   const [values, setValues] = useState<AccountFormValues>({ ownerId: '', currency: 'EUR' });
-  const [isOwnerIdEdited, setIsOwnerIdEdited] = useState(false);
-  const [isOwnerIdTouched, setIsOwnerIdTouched] = useState(false);
+  const [ownerIdVisit, setOwnerIdVisit] = useState<FieldVisit>('untouched');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formError, setFormError] = useState<string>();
   const [isSubmitting, startSubmitting] = useTransition();
   const ownerIdInput = useRef<HTMLInputElement>(null);
 
   const { errors, request } = validateAccountForm(values);
-  const ownerIdError = isOwnerIdTouched || isSubmitted ? errors.ownerId : undefined;
+  const ownerIdError = visibleFieldError({
+    error: errors.ownerId,
+    visit: ownerIdVisit,
+    isSubmitted,
+  });
 
   function handleSubmit() {
-    setIsSubmitted(true);
-    setFormError(undefined);
+    flushSync(() => {
+      setIsSubmitted(true);
+      setFormError(undefined);
+    });
     if (!request) {
       ownerIdInput.current?.focus();
       return;
@@ -71,9 +78,9 @@ export function NewAccountDialog({ open, onClose, onCreated }: NewAccountDialogP
             value={values.ownerId}
             onChange={(event) => {
               setValues({ ...values, ownerId: event.target.value });
-              setIsOwnerIdEdited(true);
+              setOwnerIdVisit((visit) => nextFieldVisit(visit, 'edit'));
             }}
-            onBlur={() => setIsOwnerIdTouched(isOwnerIdEdited)}
+            onBlur={() => setOwnerIdVisit((visit) => nextFieldVisit(visit, 'blur'))}
           />
         )}
       </FormField>

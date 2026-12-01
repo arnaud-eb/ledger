@@ -1,3 +1,4 @@
+import { buttonClasses } from '@mui/material/Button';
 import { createTheme } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
@@ -47,6 +48,8 @@ export const layout = {
   pageGutterY: 24,
   floatingGap: 16,
 };
+
+export const insetSurfaceClassName = 'Ledger-insetSurface';
 
 const browserBaseFontSize = 16;
 
@@ -113,7 +116,7 @@ export const theme = createTheme(baseTheme, {
       },
     },
     MuiButton: {
-      defaultProps: { disableElevation: true },
+      defaultProps: { disableElevation: true, disableFocusRipple: true },
       styleOverrides: {
         root: {
           borderRadius: radius.pill,
@@ -125,9 +128,18 @@ export const theme = createTheme(baseTheme, {
           color: baseTheme.palette.text.primary,
           borderColor: baseTheme.palette.controlBorder,
         },
+        contained: {
+          [`&.${buttonClasses.loading}.${buttonClasses.disabled}`]: {
+            backgroundColor: baseTheme.palette.primary.main,
+            [`& .${buttonClasses.loadingIndicator}`]: {
+              color: baseTheme.palette.primary.contrastText,
+            },
+          },
+        },
       },
     },
     MuiIconButton: {
+      defaultProps: { disableFocusRipple: true },
       styleOverrides: {
         root: {
           backgroundColor: baseTheme.palette.surface.raised,
@@ -147,7 +159,9 @@ export const theme = createTheme(baseTheme, {
         paperFullScreen: {
           borderRadius: 0,
           backgroundColor: baseTheme.palette.background.default,
-          '& .MuiOutlinedInput-root': { backgroundColor: baseTheme.palette.background.paper },
+          [`& .MuiOutlinedInput-root, & .${insetSurfaceClassName}`]: {
+            backgroundColor: baseTheme.palette.background.paper,
+          },
         },
       },
     },
@@ -165,6 +179,11 @@ export const theme = createTheme(baseTheme, {
             borderWidth: 2,
           },
         },
+      },
+    },
+    MuiNativeSelect: {
+      styleOverrides: {
+        select: { textOverflow: 'ellipsis' },
       },
     },
     MuiFormLabel: {

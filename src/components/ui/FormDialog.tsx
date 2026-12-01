@@ -20,6 +20,7 @@ type FormDialogProps = {
   title: string;
   submitLabel: string;
   isSubmitting: boolean;
+  isSubmitDisabled?: boolean;
   formError?: string;
   onSubmit: () => void;
   onClose: () => void;
@@ -31,6 +32,7 @@ export function FormDialog({
   title,
   submitLabel,
   isSubmitting,
+  isSubmitDisabled = false,
   formError,
   onSubmit,
   onClose,
@@ -95,7 +97,13 @@ export function FormDialog({
           )}
         </DialogContent>
         <DialogActions disableSpacing sx={{ p: 0, mt: isFullScreen ? 'auto' : 0 }}>
-          <Button type="submit" variant="contained" loading={isSubmitting} fullWidth={isFullScreen}>
+          <Button
+            type="submit"
+            variant="contained"
+            loading={isSubmitting}
+            disabled={isSubmitDisabled}
+            fullWidth={isFullScreen}
+          >
             {submitLabel}
           </Button>
         </DialogActions>

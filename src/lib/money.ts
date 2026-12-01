@@ -3,12 +3,17 @@ import type { Account, Result } from '@/lib/types';
 
 const centsPerUnit = 100;
 const maxDecimals = 2;
+const amountCharactersToDrop = /[^\d.,]/g;
 const amountPattern = /^(\d*)(?:[.,](\d*))?$/;
 const nonBreakingSpace = '\u00a0';
 
 export type AmountParseError = 'invalid' | 'tooManyDecimals' | 'notPositive';
 
 export type ParsedAmount = Result<number, AmountParseError>;
+
+export function keepAmountCharacters(input: string) {
+  return input.replace(amountCharactersToDrop, '');
+}
 
 export function parseAmount(input: string): ParsedAmount {
   const text = input.trim();

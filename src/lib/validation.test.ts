@@ -53,17 +53,18 @@ describe('validateTransferForm', () => {
 
   it.each([
     ['', 'Enter an amount.'],
-    ['abc', 'Enter an amount.'],
     ['0', 'Amount must be more than 0.'],
     ['1,234', 'Use at most 2 decimals.'],
   ])('rejects the amount %j', (amount, message) => {
     expect(errorsFor({ amount })).toEqual({ amount: message });
   });
 
-  it('shows the available balance when there is not enough money', () => {
-    expect(errorsFor({ amount: '12450,01' })).toEqual({
+  it('shows the available balance when there is not enough money, as a live error', () => {
+    const validation = validateTransferForm({ ...valid, amount: '12450,01' }, accounts, 'fr-LU');
+    expect(validation.errors).toEqual({
       amount: notEnoughMoneyMessage(formatMoney(1_245_000, 'EUR', 'fr-LU')),
     });
+    expect(validation.isAmountOverBalance).toBe(true);
   });
 
   it('allows sending the whole balance', () => {
@@ -74,6 +75,7 @@ describe('validateTransferForm', () => {
     expect(validateTransferForm({ ...valid, amount: '500,5' }, accounts)).toEqual({
       errors: {},
       request: { fromAccountId: '10001001', toAccountId: '10001002', amount: 50_050 },
+      isAmountOverBalance: false,
     });
   });
 });

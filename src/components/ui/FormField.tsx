@@ -9,10 +9,17 @@ type FormFieldProps = {
   label: string;
   error?: string;
   helperText?: string;
+  announcesChanges?: boolean;
   children: (controlProps: ControlProps) => ReactNode;
 };
 
-export function FormField({ label, error, helperText, children }: FormFieldProps) {
+export function FormField({
+  label,
+  error,
+  helperText,
+  announcesChanges = false,
+  children,
+}: FormFieldProps) {
   const id = useId();
   const description = error ?? helperText;
   const descriptionId = `${id}-description`;
@@ -22,7 +29,11 @@ export function FormField({ label, error, helperText, children }: FormFieldProps
       <FormLabel htmlFor={id}>{label}</FormLabel>
       {children({ id, 'aria-describedby': description ? descriptionId : undefined })}
       {description && (
-        <FormHelperText id={descriptionId} sx={{ m: 0 }}>
+        <FormHelperText
+          id={descriptionId}
+          aria-live={announcesChanges ? 'polite' : undefined}
+          sx={{ m: 0 }}
+        >
           {description}
         </FormHelperText>
       )}

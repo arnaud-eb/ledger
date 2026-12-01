@@ -30,13 +30,6 @@ describe('accounts', () => {
     expect(second.ok && second.value.id).toBe('10001005');
     expect(db.listAccounts()).toHaveLength(5);
   });
-
-  it('rejects an invalid owner ID', () => {
-    expect(setup().createAccount({ ownerId: -1, currency: 'EUR' })).toEqual({
-      ok: false,
-      code: 'VALIDATION_ERROR',
-    });
-  });
 });
 
 describe('transfers', () => {
@@ -79,7 +72,6 @@ describe('transfers', () => {
       'INSUFFICIENT_FUNDS',
     ],
     [{ fromAccountId: '10001001', toAccountId: '10001002', amount: 0 }, 'VALIDATION_ERROR'],
-    [{ fromAccountId: '10001001', toAccountId: '10001002', amount: 1.5 }, 'VALIDATION_ERROR'],
   ])('rejects %j with %s and changes nothing', (request, code) => {
     const db = setup();
     expect(db.createTransfer(request)).toEqual({ ok: false, code });

@@ -15,6 +15,11 @@ export type AccountFormValues = { ownerId: string; currency: Currency };
 
 export type TransferFormValues = { fromAccountId: string; toAccountId: string; amount: string };
 
+export type TransferFormValidation = FormValidation<
+  keyof TransferFormValues,
+  CreateTransferRequest
+> & { isAmountOverBalance: boolean };
+
 const wholeNumberPattern = /^\d+$/;
 
 const amountErrorMessages: Record<AmountParseError, string> = {
@@ -43,7 +48,7 @@ export function validateTransferForm(
   values: TransferFormValues,
   accounts: Account[],
   locale?: string,
-): FormValidation<keyof TransferFormValues, CreateTransferRequest> {
+): TransferFormValidation {
   const errors: FieldErrors<keyof TransferFormValues> = {};
   const fromAccount = accounts.find((account) => account.id === values.fromAccountId);
   const toAccount = accounts.find((account) => account.id === values.toAccountId);
@@ -55,18 +60,22 @@ export function validateTransferForm(
   else if (toAccount.id === values.fromAccountId)
     errors.toAccountId = validationMessages.sameAccount;
 
+  const isAmountOverBalance = Boolean(
+    amount.ok && fromAccount && amount.value > fromAccount.balance,
+  );
   if (!amount.ok) errors.amount = amountErrorMessages[amount.code];
-  else if (fromAccount && amount.value > fromAccount.balance) {
+  else if (fromAccount && isAmountOverBalance) {
     errors.amount = notEnoughMoneyMessage(
       formatMoney(fromAccount.balance, fromAccount.currency, locale),
     );
   }
 
   if (!fromAccount || !toAccount || !amount.ok || Object.keys(errors).length > 0) {
-    return { errors, request: null };
+    return { errors, request: null, isAmountOverBalance };
   }
   return {
     errors: {},
     request: { fromAccountId: fromAccount.id, toAccountId: toAccount.id, amount: amount.value },
+    isAmountOverBalance,
   };
 }

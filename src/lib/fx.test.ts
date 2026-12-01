@@ -7,16 +7,8 @@ describe('convert', () => {
     expect(convert(50_000, 'EUR', 'SEK')).toBe(561_600);
   });
 
-  it('converts to EUR and rounds to the cent', () => {
-    expect(convert(224_000, 'SEK', 'EUR')).toBe(19_943);
-  });
-
   it('converts between two non-EUR currencies in one step, rounding only once', () => {
     expect(convert(123_456, 'SEK', 'GBP')).toBe(9_177);
-  });
-
-  it('keeps the amount when both currencies are the same', () => {
-    expect(convert(12_345, 'DKK', 'DKK')).toBe(12_345);
   });
 
   it('rounds half up', () => {

@@ -3,7 +3,7 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import dynamic from 'next/dynamic';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { AccountsList } from '@/components/accounts/AccountsList';
 import { AccountsTable, accountsTableColumns } from '@/components/accounts/AccountsTable';
@@ -14,16 +14,24 @@ import { MessageCard } from '@/components/ui/MessageCard';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useApiData } from '@/hooks/useApiData';
+import { useDialog } from '@/hooks/useDialog';
 import { getAccounts } from '@/lib/api';
+import { formatTransferSent } from '@/lib/format';
+import type { Transfer } from '@/lib/types';
 
 const NewAccountDialog = dynamic(() =>
   import('@/components/accounts/NewAccountDialog').then((module) => module.NewAccountDialog),
 );
 
+const NewTransferDialog = dynamic(() =>
+  import('@/components/transfers/NewTransferDialog').then((module) => module.NewTransferDialog),
+);
+
 export function AccountsScreen() {
   const accounts = useApiData(getAccounts);
   const showToast = useToast();
-  const [accountDialog, setAccountDialog] = useState({ open: false, key: 0 });
+  const accountDialog = useDialog();
+  const transferDialog = useDialog();
   const results = useRef<HTMLDivElement>(null);
 
   function retryLoading() {
@@ -31,17 +39,15 @@ export function AccountsScreen() {
     results.current?.focus();
   }
 
-  function openAccountDialog() {
-    setAccountDialog((current) => ({ open: true, key: current.key + 1 }));
-  }
-
-  function closeAccountDialog() {
-    setAccountDialog((current) => ({ ...current, open: false }));
-  }
-
   function handleAccountCreated() {
-    closeAccountDialog();
+    accountDialog.close();
     showToast('Account created');
+    accounts.reload();
+  }
+
+  function handleTransferSent(transfer: Transfer) {
+    transferDialog.close();
+    showToast(formatTransferSent(transfer));
     accounts.reload();
   }
 
@@ -50,9 +56,14 @@ export function AccountsScreen() {
       <PageHeader
         title="Accounts"
         actions={
-          <Button variant="outlined" startIcon={<PlusIcon />} onClick={openAccountDialog}>
-            New account
-          </Button>
+          <>
+            <Button variant="outlined" startIcon={<PlusIcon />} onClick={accountDialog.open}>
+              New account
+            </Button>
+            <Button variant="contained" startIcon={<PlusIcon />} onClick={transferDialog.open}>
+              New transfer
+            </Button>
+          </>
         }
       />
       <Box ref={results} tabIndex={-1} sx={{ '&:focus': { outline: 'none' } }}>
@@ -78,12 +89,20 @@ export function AccountsScreen() {
           </>
         )}
       </Box>
-      {accountDialog.key > 0 && (
+      {accountDialog.hasOpened && (
         <NewAccountDialog
-          key={accountDialog.key}
-          open={accountDialog.open}
-          onClose={closeAccountDialog}
+          key={`account-${accountDialog.key}`}
+          open={accountDialog.isOpen}
+          onClose={accountDialog.close}
           onCreated={handleAccountCreated}
+        />
+      )}
+      {transferDialog.hasOpened && (
+        <NewTransferDialog
+          key={`transfer-${transferDialog.key}`}
+          open={transferDialog.isOpen}
+          onClose={transferDialog.close}
+          onSent={handleTransferSent}
         />
       )}
     </>

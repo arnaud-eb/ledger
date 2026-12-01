@@ -20,6 +20,7 @@ export function PageHeader({ title, actions }: { title: string; actions?: ReactN
         <Box
           sx={{
             display: 'flex',
+            flexWrap: 'wrap',
             gap: 2,
             justifyContent: 'flex-end',
             flex: { xs: '1 1 auto', md: '0 0 auto' },
