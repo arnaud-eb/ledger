@@ -7,17 +7,25 @@ import type { ReactNode } from 'react';
 import { layout } from '@/theme';
 
 type MessageCardProps = {
-  icon: ReactNode;
+  icon?: ReactNode;
   title?: string;
   message: string;
-  action: ReactNode;
+  action?: ReactNode;
   fullPage?: boolean;
+  isAlert?: boolean;
 };
 
-export function MessageCard({ icon, title, message, action, fullPage = false }: MessageCardProps) {
+export function MessageCard({
+  icon,
+  title,
+  message,
+  action,
+  fullPage = false,
+  isAlert = false,
+}: MessageCardProps) {
   const card = (
     <Paper
-      role={title ? undefined : 'alert'}
+      role={isAlert ? 'alert' : undefined}
       sx={{
         width: '100%',
         maxWidth: fullPage ? layout.messageCardMaxWidth : 'none',
@@ -29,26 +37,30 @@ export function MessageCard({ icon, title, message, action, fullPage = false }: 
         textAlign: 'center',
       }}
     >
-      <Avatar
-        aria-hidden
-        sx={{
-          width: layout.messageIconSize,
-          height: layout.messageIconSize,
-          bgcolor: 'surface.raised',
-          color: 'text.secondary',
-        }}
-      >
-        {icon}
-      </Avatar>
+      {icon && (
+        <Avatar
+          aria-hidden
+          sx={{
+            width: layout.messageIconSize,
+            height: layout.messageIconSize,
+            bgcolor: 'surface.raised',
+            color: 'text.secondary',
+          }}
+        >
+          {icon}
+        </Avatar>
+      )}
       {title && (
         <Typography variant="h2" component="h1">
           {title}
         </Typography>
       )}
-      <Typography sx={{ color: title ? 'text.secondary' : 'text.primary' }}>{message}</Typography>
-      <Box sx={{ mt: 1, width: { xs: '100%', sm: 'auto' }, '& > *': { width: '100%' } }}>
-        {action}
-      </Box>
+      <Typography sx={{ color: isAlert ? 'text.primary' : 'text.secondary' }}>{message}</Typography>
+      {action && (
+        <Box sx={{ mt: 1, width: { xs: '100%', sm: 'auto' }, '& > *': { width: '100%' } }}>
+          {action}
+        </Box>
+      )}
     </Paper>
   );
 

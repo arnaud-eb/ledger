@@ -48,18 +48,6 @@ export const layout = {
   floatingGap: 16,
 };
 
-export const visuallyHidden = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-} as const;
-
 const browserBaseFontSize = 16;
 
 function rem(px: number) {
@@ -87,6 +75,7 @@ const baseTheme = createTheme({
   spacing: 8,
   typography: {
     fontFamily: 'var(--font-inter), system-ui, sans-serif',
+    fontWeightMedium: 600,
     body1: { fontSize: rem(15) },
     body2: { fontSize: rem(13) },
     button: { fontSize: rem(15), fontWeight: 600, textTransform: 'none' },
@@ -168,12 +157,12 @@ export const theme = createTheme(baseTheme, {
           borderRadius: radius.input,
           backgroundColor: baseTheme.palette.background.default,
           '& .MuiOutlinedInput-notchedOutline': { borderColor: baseTheme.palette.controlBorder },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: baseTheme.palette.primary.main,
+          },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': {
             borderColor: baseTheme.palette.error.main,
             borderWidth: 2,
-          },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: baseTheme.palette.primary.main,
           },
         },
       },

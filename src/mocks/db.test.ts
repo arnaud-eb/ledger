@@ -25,10 +25,10 @@ describe('accounts', () => {
 
     expect(first).toEqual({
       ok: true,
-      value: { id: '10001003', ownerId: 101, currency: 'GBP', balance: 0 },
+      value: { id: '10001004', ownerId: 101, currency: 'GBP', balance: 0 },
     });
-    expect(second.ok && second.value.id).toBe('10001004');
-    expect(db.listAccounts()).toHaveLength(4);
+    expect(second.ok && second.value.id).toBe('10001005');
+    expect(db.listAccounts()).toHaveLength(5);
   });
 
   it('rejects an invalid owner ID', () => {

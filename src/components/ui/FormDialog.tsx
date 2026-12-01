@@ -16,6 +16,7 @@ import { CloseIcon } from '@/components/ui/icons/CloseIcon';
 import { ErrorIcon } from '@/components/ui/icons/ErrorIcon';
 
 type FormDialogProps = {
+  open: boolean;
   title: string;
   submitLabel: string;
   isSubmitting: boolean;
@@ -26,6 +27,7 @@ type FormDialogProps = {
 };
 
 export function FormDialog({
+  open,
   title,
   submitLabel,
   isSubmitting,
@@ -37,19 +39,29 @@ export function FormDialog({
   const theme = useTheme();
   const isFullScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
+  function closeUnlessSubmitting() {
+    if (!isSubmitting) onClose();
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSubmit();
   }
 
   const closeButton = (
-    <IconButton aria-label="Close" onClick={onClose}>
+    <IconButton aria-label="Close" onClick={onClose} disabled={isSubmitting}>
       <CloseIcon />
     </IconButton>
   );
 
   return (
-    <Dialog open onClose={onClose} fullScreen={isFullScreen} fullWidth maxWidth="xs">
+    <Dialog
+      open={open}
+      onClose={closeUnlessSubmitting}
+      fullScreen={isFullScreen}
+      fullWidth
+      maxWidth="xs"
+    >
       <Box
         component="form"
         noValidate
@@ -82,12 +94,7 @@ export function FormDialog({
             </Typography>
           )}
         </DialogContent>
-        <DialogActions disableSpacing sx={{ p: 0, gap: 2, mt: isFullScreen ? 'auto' : 0 }}>
-          {!isFullScreen && (
-            <Button variant="outlined" onClick={onClose}>
-              Cancel
-            </Button>
-          )}
+        <DialogActions disableSpacing sx={{ p: 0, mt: isFullScreen ? 'auto' : 0 }}>
           <Button type="submit" variant="contained" loading={isSubmitting} fullWidth={isFullScreen}>
             {submitLabel}
           </Button>

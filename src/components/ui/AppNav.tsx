@@ -22,7 +22,7 @@ const NavLink = styled(Link)(({ theme }) => ({
   fontSize: theme.typography.body1.fontSize,
   '&[aria-current="page"]': {
     color: theme.palette.text.primary,
-    fontWeight: 600,
+    fontWeight: theme.typography.fontWeightMedium,
   },
   [theme.breakpoints.up('md')]: {
     gap: theme.spacing(2),

@@ -2,10 +2,11 @@
 
 import Box from '@mui/material/Box';
 import Snackbar from '@mui/material/Snackbar';
+import visuallyHidden from '@mui/utils/visuallyHidden';
 import { createContext, use, useState, type ReactNode } from 'react';
 
 import { CheckIcon } from '@/components/ui/icons/CheckIcon';
-import { layout, visuallyHidden } from '@/theme';
+import { layout } from '@/theme';
 
 type Toast = { id: number; message: string; open: boolean };
 
