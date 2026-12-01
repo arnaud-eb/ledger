@@ -28,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   flex: 1,
                   minWidth: 0,
                   maxWidth: layout.contentMaxWidth,
+                  mx: 'auto',
                   px: { xs: 2, md: 4 },
                   pt: { xs: `${layout.pageGutterY}px`, md: 4 },
                   pb: { xs: `${layout.bottomNavHeight + layout.pageGutterY}px`, md: 4 },

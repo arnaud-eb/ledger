@@ -23,8 +23,10 @@ export function PageHeader({ title, actions }: { title: string; actions?: ReactN
             flexWrap: 'wrap',
             gap: 2,
             justifyContent: 'flex-end',
-            flex: { xs: '1 1 auto', md: '0 0 auto' },
-            '& > *': { flex: { xs: 1, md: 'none' } },
+            '&:has(> :nth-child(2))': {
+              flexBasis: { xs: '100%', md: 'auto' },
+              '& > *': { flex: { xs: 1, md: 'none' } },
+            },
           }}
         >
           {actions}
