@@ -23,7 +23,9 @@ const avatarSkeleton = (
   />
 );
 
-export function ListSkeleton({ label, columns }: { label: string; columns: ColumnHeader[] }) {
+type ListSkeletonProps = { label: string; columns: ColumnHeader[]; hasAvatar?: boolean };
+
+export function ListSkeleton({ label, columns, hasAvatar = true }: ListSkeletonProps) {
   return (
     <Paper aria-busy="true" sx={{ overflow: 'hidden' }}>
       <Box role="status" sx={visuallyHidden}>
@@ -46,7 +48,7 @@ export function ListSkeleton({ label, columns }: { label: string; columns: Colum
                 <TableCell key={column.label}>
                   {index === 0 ? (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      {avatarSkeleton}
+                      {hasAvatar && avatarSkeleton}
                       <Skeleton width="50%" />
                     </Box>
                   ) : (
@@ -64,7 +66,7 @@ export function ListSkeleton({ label, columns }: { label: string; columns: Colum
             key={rowKey}
             sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, py: 1.5 }}
           >
-            {avatarSkeleton}
+            {hasAvatar && avatarSkeleton}
             <Box sx={{ flex: 1 }}>
               <Skeleton width="50%" />
               <Skeleton width="30%" />

@@ -5,7 +5,7 @@ const centsPerUnit = 100;
 const maxDecimals = 2;
 const amountCharactersToDrop = /[^\d.,]/g;
 const amountPattern = /^(\d*)(?:[.,](\d*))?$/;
-const nonBreakingSpace = '\u00a0';
+export const nonBreakingSpace = '\u00a0';
 
 export type AmountParseError = 'invalid' | 'tooManyDecimals' | 'notPositive';
 

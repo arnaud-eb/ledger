@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-import { PageHeader } from '@/components/ui/PageHeader';
+import { TransfersScreen } from '@/components/transfers/TransfersScreen';
 
 export const metadata: Metadata = { title: 'Transfers' };
 
 export default function TransfersPage() {
-  return <PageHeader title="Transfers" />;
+  return <TransfersScreen />;
 }
