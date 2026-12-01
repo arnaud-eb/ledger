@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={showToast}>
       {children}
       <Box role="status" sx={visuallyHidden}>
-        {toast.open ? toast.message : ''}
+        {toast.open && <span key={toast.id}>{toast.message}</span>}
       </Box>
       <Snackbar
         key={toast.id}
