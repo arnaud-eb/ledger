@@ -49,7 +49,7 @@ src/
 ├── mocks/               MSW handlers, in-memory db, seed data
 └── theme.ts             MUI theme: all design tokens and component styles
 e2e/                     Playwright tests
-docs/                    plan, design system, decisions
+docs/                    design system
 ```
 
 ## Code rules
