@@ -1,0 +1,98 @@
+'use client';
+
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import { useTheme } from '@mui/material/styles';
+import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type { FormEvent, ReactNode } from 'react';
+
+import { CloseIcon } from '@/components/ui/icons/CloseIcon';
+import { ErrorIcon } from '@/components/ui/icons/ErrorIcon';
+
+type FormDialogProps = {
+  title: string;
+  submitLabel: string;
+  isSubmitting: boolean;
+  formError?: string;
+  onSubmit: () => void;
+  onClose: () => void;
+  children: ReactNode;
+};
+
+export function FormDialog({
+  title,
+  submitLabel,
+  isSubmitting,
+  formError,
+  onSubmit,
+  onClose,
+  children,
+}: FormDialogProps) {
+  const theme = useTheme();
+  const isFullScreen = useMediaQuery(theme.breakpoints.down('sm'));
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onSubmit();
+  }
+
+  const closeButton = (
+    <IconButton aria-label="Close" onClick={onClose}>
+      <CloseIcon />
+    </IconButton>
+  );
+
+  return (
+    <Dialog open onClose={onClose} fullScreen={isFullScreen} fullWidth maxWidth="xs">
+      <Box
+        component="form"
+        noValidate
+        onSubmit={handleSubmit}
+        sx={{ display: 'flex', flexDirection: 'column', flex: 1, p: { xs: 2, sm: 3 }, gap: 2 }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            justifyContent: isFullScreen ? 'flex-start' : 'space-between',
+          }}
+        >
+          {isFullScreen && closeButton}
+          <DialogTitle variant="h2" sx={{ p: 0 }}>
+            {title}
+          </DialogTitle>
+          {!isFullScreen && closeButton}
+        </Box>
+        <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          {children}
+          {formError && (
+            <Typography
+              role="alert"
+              sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'errorText' }}
+            >
+              <ErrorIcon fontSize="small" />
+              {formError}
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions disableSpacing sx={{ p: 0, gap: 2, mt: isFullScreen ? 'auto' : 0 }}>
+          {!isFullScreen && (
+            <Button variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" variant="contained" loading={isSubmitting} fullWidth={isFullScreen}>
+            {submitLabel}
+          </Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  );
+}

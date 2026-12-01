@@ -65,6 +65,7 @@ docs/                    plan, design system, decisions
 - Format money and dates only with `Intl` in the user's locale. No date or money library.
 - One shared component per UI pattern. Reuse before you create.
 - Style through the theme. No hard-coded colors, sizes or fonts in components.
+- Keep `src/theme.ts` as one file while it stays readable (about 300 lines). Past that, split it into `src/theme/` (`palette.ts`, `typography.ts`, `components.ts`, `index.ts`), still exporting one `theme`.
 - Use native HTML: `<button>`, `<a>`, `<label>`, `<table>`, `<ul>`, native `<select>`. Never put click handlers on a `div` or `span`.
 - Keep client JavaScript small. Do not add a dependency for something a few lines of code can do. Ask before adding any new package.
 - Load dialogs with `next/dynamic` so their code is only loaded when opened.
