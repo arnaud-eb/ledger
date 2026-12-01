@@ -13,7 +13,7 @@ npm install
 npm run dev    # http://localhost:3000
 ```
 
-Data resets on every page load. The mock API adds a 100–400 ms delay on purpose.
+The mock API adds a slight delay on purpose.
 
 ## Run the tests
 
